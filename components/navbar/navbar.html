@@ -1,0 +1,52 @@
+<!-- Navigation Bar Component - Inspired by Trip.com -->
+<header class="navbar-header">
+  <nav class="navbar-top">
+    <div class="container-fluid">
+      <div class="navbar-content">
+        <!-- Logo Section -->
+        <div class="navbar-logo">
+          <a href="/" class="brand-link">
+            <span class="logo-icon">🌍</span>
+          </a>
+        </div>
+
+        <!-- Center Navigation Links -->
+        <div class="navbar-center">
+          <a href="/pages/search.html" class="nav-text-link">Search</a>
+        </div>
+
+        <!-- Right Section - User & Settings -->
+        <div class="navbar-right">
+          <!-- Language Dropdown -->
+          <div class="navbar-dropdown" id="languageDropdown">
+            <button class="nav-selector" title="Language">
+              <span class="selector-text">Language</span>
+              <span class="selector-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" data-set-language="en" href="#">🇬🇧 English</a>
+              <a class="dropdown-item" data-set-language="es" href="#">🇪🇸 Español</a>
+              <a class="dropdown-item" data-set-language="fr" href="#">🇫🇷 Français</a>
+              <a class="dropdown-item" data-set-language="de" href="#">🇩🇪 Deutsch</a>
+            </div>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button class="nav-icon-btn" id="themeToggle" data-theme-toggle title="Toggle theme">
+            <span class="theme-icon">🌙</span>
+          </button>
+
+          <!-- Auth Section -->
+          <div class="navbar-auth">
+            <button class="auth-btn auth-login" id="loginBtn" style="display: none;">Sign In</button>
+            <button class="auth-btn auth-register" id="registerBtn" style="display: none;">Register</button>
+            <div class="auth-profile" id="profileSection" style="display: none;">
+              <a href="/pages/profile.html" class="profile-link">Profile</a>
+              <button class="auth-btn auth-logout" id="logoutBtn" style="cursor: pointer;"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

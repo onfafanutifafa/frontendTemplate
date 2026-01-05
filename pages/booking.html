@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Complete your booking on TravelHub." />
+  <title>Complete Booking - TravelHub</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.min.css" />
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="../styles/dark-theme.css" />
+  <link rel="stylesheet" href="../styles/mobile-first.css" />
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <div id="navbar-container"></div>
+
+  <!-- Booking Container -->
+  <div class="container py-5">
+    <div class="booking-container" id="bookingContainer">
+      <div class="booking-form">
+        <h3 class="mb-4">Complete Your Booking</h3>
+        
+        <form id="bookingForm" data-form-type="booking" data-validate>
+          <!-- Guest Information -->
+          <div class="booking-section">
+            <h4>Guest Information</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" data-i18n="auth.firstName">First Name</label>
+                <input type="text" class="form-control" name="firstName" data-validate="name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="auth.lastName">Last Name</label>
+                <input type="text" class="form-control" name="lastName" data-validate="name" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.email">Email</label>
+              <input type="email" class="form-control" name="email" data-validate="email" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.phone">Phone Number</label>
+              <input type="tel" class="form-control" name="phone" data-validate="phone" required />
+            </div>
+          </div>
+
+          <!-- Special Requests -->
+          <div class="booking-section">
+            <h4>Special Requests</h4>
+            <textarea class="form-control" name="specialRequests" placeholder="Any special requests?" rows="4"></textarea>
+          </div>
+
+          <!-- Payment Information -->
+          <div class="booking-section">
+            <h4>Payment Information</h4>
+            
+            <div class="form-group">
+              <label class="form-label" data-i18n="booking.cardHolder">Card Holder Name</label>
+              <input type="text" class="form-control" name="cardHolder" data-validate="name" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="booking.cardNumber">Card Number</label>
+              <input type="text" class="form-control" name="cardNumber" placeholder="1234 5678 9012 3456" data-validate="card" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" data-i18n="booking.expiryDate">Expiry Date</label>
+                <input type="text" class="form-control" name="expiryDate" placeholder="MM/YY" data-validate="expiry" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="booking.cvv">CVV</label>
+                <input type="text" class="form-control" name="cvv" placeholder="123" data-validate="cvv" required />
+              </div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+              <label class="form-check-label" for="agreeTerms">
+                I agree to the booking terms and conditions
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100">Confirm Booking</button>
+        </form>
+      </div>
+
+      <!-- Booking Summary -->
+      <div class="booking-summary" id="bookingSummary">
+        <h5>Booking Summary</h5>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="footer-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.bundle.min.js"></script>
+  <script src="../scripts/utils.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/validation.js"></script>
+  <script src="../scripts/mock-data.js"></script>
+  <script src="../scripts/main.js"></script>
+
+  <script>
+    // Load components
+    fetch('../components/navbar/navbar.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initNavigation();
+        updateAuthUI();
+      });
+
+    fetch('../components/footer/footer.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('footer-container').innerHTML = html;
+      });
+
+    // Initialize booking
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!auth.isLoggedIn()) {
+        window.location.href = './login.html';
+        return;
+      }
+
+      const params = Utils.getAllQueryParams();
+      const id = params.id;
+      const accommodation = mockData.getAccommodationById(id);
+
+      if (!accommodation) {
+        alert('Invalid booking');
+        window.location.href = './search.html';
+        return;
+      }
+
+      // Populate user info
+      const user = auth.getUser();
+      document.querySelector('input[name="firstName"]').value = user.firstName || '';
+      document.querySelector('input[name="lastName"]').value = user.lastName || '';
+      document.querySelector('input[name="email"]').value = user.email || '';
+      document.querySelector('input[name="phone"]').value = user.phone || '';
+
+      // Calculate totals
+      const nights = Utils.calculateNights(new Date(params.checkIn), new Date(params.checkOut));
+      const subtotal = nights * accommodation.price;
+      const taxes = Math.round(subtotal * 0.1);
+      const total = subtotal + taxes;
+
+      // Display booking summary
+      const summary = document.getElementById('bookingSummary');
+      summary.innerHTML = `
+        <div class="mb-4">
+          <img src="${accommodation.image}" alt="${accommodation.name}" class="img-fluid rounded mb-3" style="width: 100%; height: 200px; object-fit: cover;" />
+          <h6>${accommodation.name}</h6>
+          <p class="text-muted">${accommodation.location}</p>
+        </div>
+
+        <div class="mb-4">
+          <p class="small mb-2">
+            <strong>Check-in:</strong> ${Utils.formatDate(params.checkIn)}
+          </p>
+          <p class="small mb-2">
+            <strong>Check-out:</strong> ${Utils.formatDate(params.checkOut)}
+          </p>
+          <p class="small">
+            <strong>Guests:</strong> ${params.guests}
+          </p>
+        </div>
+
+        <hr />
+
+        <div class="summary-item">
+          <span>${nights} nights</span>
+          <span>${Utils.formatCurrency(subtotal, accommodation.currency)}</span>
+        </div>
+        <div class="summary-item">
+          <span>Taxes & Fees</span>
+          <span>$${taxes}</span>
+        </div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <span>${Utils.formatCurrency(total, accommodation.currency)}</span>
+        </div>
+
+        <div class="mt-4">
+          <p class="small text-muted mb-2">✓ Free Cancellation</p>
+          <p class="small text-muted">⚡ Instant Confirmation</p>
+        </div>
+      `;
+
+      // Store booking data for submission
+      window.bookingData = {
+        accommodationId: id,
+        accommodation: accommodation.name,
+        checkIn: params.checkIn,
+        checkOut: params.checkOut,
+        guests: params.guests,
+        nights,
+        subtotal,
+        taxes,
+        total,
+      };
+    });
+  </script>
+</body>
+</html>

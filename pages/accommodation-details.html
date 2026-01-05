@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="View accommodation details and book your stay on TravelHub." />
+  <title>Accommodation Details - TravelHub</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.min.css" />
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="../styles/dark-theme.css" />
+  <link rel="stylesheet" href="../styles/mobile-first.css" />
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <div id="navbar-container"></div>
+
+  <!-- Accommodation Details -->
+  <div class="container py-5" id="detailsContainer">
+    <p class="text-center text-muted">Loading accommodation details...</p>
+  </div>
+
+  <!-- Footer -->
+  <div id="footer-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.bundle.min.js"></script>
+  <script src="../scripts/utils.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/validation.js"></script>
+  <script src="../scripts/mock-data.js"></script>
+  <script src="../scripts/main.js"></script>
+
+  <script>
+    // Load components
+    fetch('../components/navbar/navbar.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initNavigation();
+        updateAuthUI();
+      });
+
+    fetch('../components/footer/footer.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('footer-container').innerHTML = html;
+      });
+
+    // Load accommodation details
+    document.addEventListener('DOMContentLoaded', () => {
+      const id = Utils.getQueryParam('id');
+      if (!id) {
+        document.getElementById('detailsContainer').innerHTML = '<p class="text-center text-danger">Accommodation not found</p>';
+        return;
+      }
+
+      const accommodation = mockData.getAccommodationById(id);
+      if (!accommodation) {
+        document.getElementById('detailsContainer').innerHTML = '<p class="text-center text-danger">Accommodation not found</p>';
+        return;
+      }
+
+      displayAccommodationDetails(accommodation);
+    });
+
+    function displayAccommodationDetails(acc) {
+      const container = document.getElementById('detailsContainer');
+      const isFavorite = mockData.isFavorite(acc.id);
+
+      container.innerHTML = `
+        <div class="row mb-5">
+          <div class="col-lg-8">
+            <div class="mb-4">
+              <img src="${acc.image}" alt="${acc.name}" class="img-fluid rounded-lg mb-4" style="width: 100%; height: 400px; object-fit: cover;" />
+              <h1>${acc.name}</h1>
+              <p class="fs-lg text-muted">📍 ${acc.location}</p>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-body">
+                <h5 class="card-title">Overview</h5>
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>Type:</strong> ${acc.type}</p>
+                    <p><strong>Rooms:</strong> ${acc.rooms}</p>
+                  </div>
+                  <div class="col-md-6">
+                    <p>
+                      <strong>Rating:</strong>
+                      <span class="rating-stars">⭐ ${acc.rating}</span>
+                      <span class="text-muted">(${acc.reviews} reviews)</span>
+                    </p>
+                  </div>
+                </div>
+                <p>${acc.description}</p>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-body">
+                <h5 class="card-title">Amenities</h5>
+                <div class="row">
+                  ${acc.amenities.map(a => `
+                    <div class="col-md-6 mb-3">
+                      <span class="amenity-tag">${a}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">Guest Reviews</h5>
+                ${mockData.getReviews(acc.id).map(review => `
+                  <div class="mb-4 pb-4" style="border-bottom: 1px solid #e5e7eb;">
+                    <div class="d-flex justify-content-between mb-2">
+                      <h6>${review.userName}</h6>
+                      <span class="rating-stars">⭐ ${review.rating}</span>
+                    </div>
+                    <p class="text-muted small mb-2">${Utils.formatDate(review.date)}</p>
+                    <p>${review.comment}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Sidebar -->
+          <div class="col-lg-4">
+            <div class="booking-summary">
+              <div class="mb-4">
+                <h4 class="mb-3">Booking Details</h4>
+                <p class="accommodation-price">${Utils.formatCurrency(acc.price, acc.currency)}</p>
+                <p class="text-muted">per night</p>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label"><strong>Check-in</strong></label>
+                <input type="date" class="form-control mb-3" id="checkIn" />
+                
+                <label class="form-label"><strong>Check-out</strong></label>
+                <input type="date" class="form-control mb-3" id="checkOut" />
+                
+                <label class="form-label"><strong>Guests</strong></label>
+                <select class="form-select" id="guests">
+                  <option>1 Guest</option>
+                  <option>2 Guests</option>
+                  <option>3 Guests</option>
+                  <option>4+ Guests</option>
+                </select>
+              </div>
+
+              <div class="summary-item">
+                <span id="nightsCount">0</span> nights
+                <span id="nightsTotal">$0</span>
+              </div>
+              <div class="summary-item">
+                <span>Taxes & Fees</span>
+                <span>$<span id="taxesTotal">0</span></span>
+              </div>
+
+              <div class="summary-total">
+                <span>Total</span>
+                <span>$<span id="grandTotal">0</span></span>
+              </div>
+
+              <button class="btn btn-primary w-100 mt-4" onclick="proceedToBooking(${acc.id})">
+                Book Now
+              </button>
+
+              <button class="btn btn-outline-primary w-100 mt-2" onclick="toggleFavorite(${acc.id}, this)">
+                ${isFavorite ? '❤️ Remove from Favorites' : '🤍 Add to Favorites'}
+              </button>
+
+              <div class="mt-4 pt-4 text-center" style="border-top: 1px solid #e5e7eb;">
+                <p class="small text-muted mb-0">
+                  <span class="badge bg-success">✓ Free Cancellation</span>
+                </p>
+                <p class="small text-muted mt-2">
+                  <span class="badge bg-info">⚡ Instant Confirmation</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Setup date calculations
+      const checkInInput = document.getElementById('checkIn');
+      const checkOutInput = document.getElementById('checkOut');
+
+      if (checkInInput && checkOutInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        checkInInput.valueAsDate = tomorrow;
+
+        const checkOut = new Date(tomorrow);
+        checkOut.setDate(checkOut.getDate() + 1);
+        checkOutInput.valueAsDate = checkOut;
+
+        [checkInInput, checkOutInput].forEach(input => {
+          input.addEventListener('change', calculateTotal);
+        });
+
+        calculateTotal();
+      }
+    }
+
+    function calculateTotal() {
+      const checkInInput = document.getElementById('checkIn');
+      const checkOutInput = document.getElementById('checkOut');
+      const id = Utils.getQueryParam('id');
+      const acc = mockData.getAccommodationById(id);
+
+      if (!checkInInput || !checkOutInput || !checkInInput.valueAsDate || !checkOutInput.valueAsDate) return;
+
+      const nights = Utils.calculateNights(checkInInput.valueAsDate, checkOutInput.valueAsDate);
+      const subtotal = nights * acc.price;
+      const taxes = Math.round(subtotal * 0.1);
+      const total = subtotal + taxes;
+
+      document.getElementById('nightsCount').textContent = nights || 1;
+      document.getElementById('nightsTotal').textContent = Utils.formatCurrency(subtotal, acc.currency);
+      document.getElementById('taxesTotal').textContent = taxes;
+      document.getElementById('grandTotal').textContent = total;
+    }
+
+    function proceedToBooking(id) {
+      if (!auth.isLoggedIn()) {
+        Utils.showToast('Please login to book', 'error');
+        setTimeout(() => {
+          window.location.href = './login.html';
+        }, 1000);
+        return;
+      }
+
+      const checkInInput = document.getElementById('checkIn');
+      const checkOutInput = document.getElementById('checkOut');
+      const guests = document.getElementById('guests').value;
+
+      Utils.navigateTo('./booking.html', {
+        id,
+        checkIn: checkInInput.value,
+        checkOut: checkOutInput.value,
+        guests,
+      });
+    }
+
+    function toggleFavorite(id, btn) {
+      if (mockData.isFavorite(id)) {
+        mockData.removeFromFavorites(id);
+        btn.textContent = '🤍 Add to Favorites';
+      } else {
+        mockData.addToFavorites(id);
+        btn.textContent = '❤️ Remove from Favorites';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Search for accommodations and find your perfect travel destination on TravelHub." />
+  <title>Search Accommodations - TravelHub</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.min.css" />
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="../styles/dark-theme.css" />
+  <link rel="stylesheet" href="../styles/mobile-first.css" />
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <div id="navbar-container"></div>
+
+  <!-- Search Header -->
+  <section class="py-4 bg-light">
+    <div class="container">
+      <h1 data-i18n="search.searchResults">Search Results</h1>
+      <p class="text-muted" id="searchSummary"></p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="container py-5">
+    <div class="row">
+      <!-- Filters Sidebar -->
+      <div class="col-lg-3 mb-4">
+        <div class="filters-container">
+          <h5 data-i18n="search.filterBy">Filters</h5>
+
+          <div class="filter-group">
+            <label class="form-label" data-i18n="search.priceRange">Price Range</label>
+            <input type="range" class="form-range" id="priceRange" min="0" max="500" value="500" />
+            <small class="text-muted" id="priceDisplay">$0 - $500</small>
+          </div>
+
+          <div class="filter-group">
+            <label class="form-label" data-i18n="search.rating">Minimum Rating</label>
+            <select class="form-select" id="ratingFilter">
+              <option value="0">All Ratings</option>
+              <option value="4">4.0+ ⭐</option>
+              <option value="4.5">4.5+ ⭐</option>
+              <option value="4.8">4.8+ ⭐</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="form-label" data-i18n="search.amenities">Amenities</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="wifi" value="WiFi" class="amenityFilter" />
+                <label for="wifi">WiFi</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="pool" value="Pool" class="amenityFilter" />
+                <label for="pool">Pool</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="spa" value="Spa" class="amenityFilter" />
+                <label for="spa">Spa</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="gym" value="Gym" class="amenityFilter" />
+                <label for="gym">Gym</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="restaurant" value="Restaurant" class="amenityFilter" />
+                <label for="restaurant">Restaurant</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-buttons">
+            <button class="btn btn-primary btn-sm" onclick="applyFilters()" data-i18n="search.search">
+              Filter
+            </button>
+            <button class="btn btn-outline-primary btn-sm" onclick="resetFilters()">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="col-lg-9">
+        <div class="results-header">
+          <p class="results-count" id="resultCount"></p>
+          <div class="sort-options">
+            <label data-i18n="search.sortBy">Sort by</label>
+            <select class="form-select form-select-sm" id="sortBy" onchange="applyFilters()" style="width: auto;">
+              <option value="relevance" data-i18n="search.relevance">Relevance</option>
+              <option value="price-low" data-i18n="search.priceLowest">Price: Low to High</option>
+              <option value="price-high" data-i18n="search.priceHighest">Price: High to Low</option>
+              <option value="rating" data-i18n="search.rating">Rating</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="accommodation-grid" id="resultsGrid">
+          <p class="text-center text-muted py-5" data-i18n="search.noResults">Loading results...</p>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Results pagination" class="mt-5">
+          <ul class="pagination justify-content-center" id="pagination"></ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="footer-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.bundle.min.js"></script>
+  <script src="../scripts/utils.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/validation.js"></script>
+  <script src="../scripts/mock-data.js"></script>
+  <script src="../scripts/main.js"></script>
+
+  <script>
+    let currentPage = 1;
+    const itemsPerPage = 6;
+    let allResults = [];
+    let filteredResults = [];
+
+    // Load components
+    fetch('../components/navbar/navbar.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initNavigation();
+        updateAuthUI();
+      });
+
+    fetch('../components/footer/footer.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('footer-container').innerHTML = html;
+      });
+
+    // Initialize search
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchQuery = Utils.getQueryParam('search') || '';
+      allResults = mockData.getAccommodations({ search: searchQuery });
+      filteredResults = [...allResults];
+      displayResults();
+      updateSearchSummary(searchQuery);
+    });
+
+    function displayResults() {
+      const startIdx = (currentPage - 1) * itemsPerPage;
+      const paginatedResults = filteredResults.slice(startIdx, startIdx + itemsPerPage);
+
+      const grid = document.getElementById('resultsGrid');
+      if (paginatedResults.length === 0) {
+        grid.innerHTML = `<p class="text-center text-muted py-5" data-i18n="search.noResults">No results found</p>`;
+        return;
+      }
+
+      grid.innerHTML = paginatedResults.map(acc => `
+        <div class="accommodation-card" onclick="navigateToDetails(${acc.id})">
+          <img src="${acc.image}" alt="${acc.name}" class="accommodation-image" />
+          <div class="accommodation-info">
+            <h5 class="accommodation-name">${acc.name}</h5>
+            <p class="accommodation-location">📍 ${acc.location}</p>
+            <div class="accommodation-rating">
+              <span class="rating-stars">⭐ ${acc.rating}</span>
+              <span class="text-muted">(${acc.reviews} reviews)</span>
+            </div>
+            <div class="accommodation-amenities">
+              ${acc.amenities.slice(0, 3).map(a => `<span class="amenity-tag">${a}</span>`).join('')}
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="accommodation-price mb-0">${Utils.formatCurrency(acc.price, acc.currency)}</p>
+                <p class="price-period">${acc.currency}/night</p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); navigateToDetails(${acc.id});">
+                View
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      updatePagination();
+      document.getElementById('resultCount').textContent = `Showing ${startIdx + 1}-${Math.min(startIdx + itemsPerPage, filteredResults.length)} of ${filteredResults.length} results`;
+    }
+
+    function applyFilters() {
+      const maxPrice = parseInt(document.getElementById('priceRange').value);
+      const minRating = parseFloat(document.getElementById('ratingFilter').value);
+      const selectedAmenities = Array.from(document.querySelectorAll('.amenityFilter:checked')).map(cb => cb.value);
+
+      filteredResults = allResults.filter(acc => {
+        const priceMatch = acc.price <= maxPrice;
+        const ratingMatch = acc.rating >= minRating;
+        const amenitiesMatch = selectedAmenities.length === 0 || selectedAmenities.some(a => acc.amenities.includes(a));
+        return priceMatch && ratingMatch && amenitiesMatch;
+      });
+
+      // Sort
+      const sortBy = document.getElementById('sortBy').value;
+      switch (sortBy) {
+        case 'price-low':
+          filteredResults.sort((a, b) => a.price - b.price);
+          break;
+        case 'price-high':
+          filteredResults.sort((a, b) => b.price - a.price);
+          break;
+        case 'rating':
+          filteredResults.sort((a, b) => b.rating - a.rating);
+          break;
+      }
+
+      currentPage = 1;
+      displayResults();
+    }
+
+    function resetFilters() {
+      document.getElementById('priceRange').value = 500;
+      document.getElementById('priceDisplay').textContent = '$0 - $500';
+      document.getElementById('ratingFilter').value = 0;
+      document.querySelectorAll('.amenityFilter').forEach(cb => cb.checked = false);
+      applyFilters();
+    }
+
+    function updatePagination() {
+      const totalPages = Math.ceil(filteredResults.length / itemsPerPage);
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = '';
+
+      for (let i = 1; i <= totalPages; i++) {
+        const li = document.createElement('li');
+        li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+        li.innerHTML = `<a class="page-link" onclick="currentPage = ${i}; displayResults()" href="#">${i}</a>`;
+        pagination.appendChild(li);
+      }
+    }
+
+    function updateSearchSummary(query) {
+      const summary = document.getElementById('searchSummary');
+      if (query) {
+        summary.textContent = `Results for "${query}"`;
+      }
+    }
+
+    function navigateToDetails(id) {
+      Utils.navigateTo('./accommodation-details.html', { id });
+    }
+
+    // Price range display
+    document.getElementById('priceRange').addEventListener('input', (e) => {
+      document.getElementById('priceDisplay').textContent = `$0 - $${e.target.value}`;
+    });
+  </script>
+</body>
+</html>

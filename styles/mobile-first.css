@@ -1,0 +1,587 @@
+/* ===========================
+   RESPONSIVE & MOBILE-FIRST
+   =========================== */
+
+/* Mobile First Strategy: Styles are written for mobile, then enhanced for larger screens */
+
+/* ===========================
+   BASE MOBILE STYLES
+   =========================== */
+
+body {
+  font-size: 16px;
+}
+
+.container {
+  padding: 0 1rem;
+}
+
+/* ===========================
+   NAVBAR RESPONSIVE
+   =========================== */
+
+.navbar-header {
+  padding: 0.5rem;
+}
+
+.navbar-content {
+  gap: 1rem;
+}
+
+.navbar-logo {
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 1rem;
+}
+
+.navbar-center {
+  display: none !important;
+}
+
+.nav-text-link {
+  padding: 0.5rem !important;
+  font-size: 0.9rem;
+}
+
+.navbar-right {
+  gap: 0.75rem;
+}
+
+.nav-selector {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.auth-btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+/* ===========================
+   HERO SECTION
+   =========================== */
+
+.hero {
+  padding: 2rem 1rem;
+  min-height: 60vh;
+  background-position: center;
+  background-size: cover;
+}
+
+.hero-content {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.hero-title {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.search-form .form-group {
+  margin-bottom: 0;
+}
+
+.search-form .btn {
+  width: 100%;
+}
+
+/* ===========================
+   ACCOMMODATION CARDS
+   =========================== */
+
+.accommodation-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.accommodation-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.accommodation-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.accommodation-info {
+  padding: 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.accommodation-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.accommodation-location {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  margin-bottom: 0.5rem;
+}
+
+.accommodation-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.accommodation-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.price-period {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+}
+
+.accommodation-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.accommodation-actions .btn {
+  flex: 1;
+  font-size: 0.875rem;
+  padding: 0.5rem;
+}
+
+/* ===========================
+   FILTERS
+   =========================== */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-group label {
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.filter-buttons .btn {
+  flex: 1;
+  min-width: 120px;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+}
+
+/* ===========================
+   FORMS - MOBILE
+   =========================== */
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-control,
+.form-select {
+  width: 100%;
+  font-size: 16px; /* Prevents zoom on iOS */
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.checkbox-group,
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checkbox-item,
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ===========================
+   MODAL - MOBILE
+   =========================== */
+
+.modal-dialog {
+  margin: 1rem;
+}
+
+.modal-content {
+  border-radius: var(--border-radius-lg);
+}
+
+.modal-header {
+  padding: 1rem;
+}
+
+.modal-body {
+  padding: 1rem;
+}
+
+.modal-footer {
+  padding: 1rem;
+  gap: 0.5rem;
+  flex-direction: column-reverse;
+}
+
+.modal-footer .btn {
+  width: 100%;
+}
+
+/* ===========================
+   TABLES - MOBILE
+   =========================== */
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.table {
+  font-size: 0.875rem;
+}
+
+/* ===========================
+   PAGINATION
+   =========================== */
+
+.pagination {
+  justify-content: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.page-link {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* ===========================
+   FOOTER - MOBILE
+   =========================== */
+
+.footer {
+  padding: 2rem 1rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.footer-section h6 {
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.footer-link {
+  display: block;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.footer-bottom {
+  text-align: center;
+  font-size: 0.875rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-300);
+}
+
+/* ===========================
+   TABLET - 768px+
+   =========================== */
+
+@media (min-width: 768px) {
+  .navbar-center {
+    display: flex !important;
+  }
+
+  .navbar-header {
+    padding: 0.75rem 0;
+  }
+
+  .navbar-content {
+    gap: 2rem;
+  }
+
+  .logo-text {
+    font-size: 1.25rem;
+  }
+
+  .nav-selector {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .auth-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .container {
+    padding: 0 1.5rem;
+  }
+
+  .hero {
+    padding: 3rem 1.5rem;
+    min-height: 70vh;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.125rem;
+  }
+
+  .search-form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .search-form .form-group {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .search-form .btn {
+    width: auto;
+  }
+
+  .accommodation-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .accommodation-image {
+    height: 250px;
+  }
+
+  .filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .form-row {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+
+  .form-row > * {
+    flex: 1;
+  }
+
+  .checkbox-group,
+  .radio-group {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+
+  .modal-dialog {
+    max-width: 500px;
+  }
+
+  .modal-footer {
+    flex-direction: row;
+  }
+
+  .modal-footer .btn {
+    width: auto;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+
+  .footer-bottom {
+    text-align: center;
+  }
+}
+
+/* ===========================
+   DESKTOP - 1024px+
+   =========================== */
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1200px;
+  }
+
+  .hero {
+    padding: 4rem 2rem;
+    min-height: 80vh;
+  }
+
+  .hero-title {
+    font-size: 3rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+  }
+
+  .accommodation-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  .accommodation-image {
+    height: 300px;
+  }
+
+  .filter-group {
+    flex: 0 0 auto;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+/* ===========================
+   LARGE DESKTOP - 1440px+
+   =========================== */
+
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1320px;
+    padding: 0 2rem;
+  }
+
+  .accommodation-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hero {
+    padding: 5rem 2rem;
+  }
+
+  .hero-title {
+    font-size: 3.5rem;
+  }
+}
+
+/* ===========================
+   TOUCH & INTERACTION
+   =========================== */
+
+@media (hover: hover) {
+  .btn:hover,
+  .card:hover,
+  a:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (hover: none) {
+  .btn,
+  .card,
+  a {
+    transition: opacity var(--transition);
+  }
+
+  .btn:active,
+  .card:active {
+    opacity: 0.8;
+  }
+}
+
+/* ===========================
+   SAFE AREAS (iPhone X+)
+   =========================== */
+
+@supports (padding: max(0px)) {
+  body {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  .navbar {
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+  }
+
+  .footer {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ===========================
+   PRINT STYLES
+   =========================== */
+
+@media print {
+  .navbar,
+  .footer,
+  .filters,
+  .btn {
+    display: none;
+  }
+
+  .card {
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "travel-accommodation-template",
+  "version": "1.0.0",
+  "description": "A production-ready travel and accommodation frontend template with multi-language support",
+  "main": "scripts/main.js",
+  "scripts": {
+    "dev": "live-server",
+    "build": "echo 'Build script placeholder'",
+    "start": "live-server --port=8080"
+  },
+  "keywords": [
+    "travel",
+    "accommodation",
+    "booking",
+    "frontend",
+    "bootstrap"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "bootstrap": "^5.3.2",
+    "live-server": "^1.2.0"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.2"
+  }
+}
