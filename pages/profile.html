@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Manage your profile and bookings on TravelHub." />
+  <title>My Profile - TravelHub</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.min.css" />
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="../styles/dark-theme.css" />
+  <link rel="stylesheet" href="../styles/mobile-first.css" />
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <div id="navbar-container"></div>
+
+  <!-- Profile Container -->
+  <div class="container py-5" id="profileContainer">
+    <p class="text-center text-muted">Loading profile...</p>
+  </div>
+
+  <!-- Footer -->
+  <div id="footer-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/bootstrap.bundle.min.js"></script>
+  <script src="../scripts/utils.js"></script>
+  <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/theme.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/validation.js"></script>
+  <script src="../scripts/mock-data.js"></script>
+  <script src="../scripts/main.js"></script>
+
+  <script>
+    // Load components
+    fetch('../components/navbar/navbar.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initNavigation();
+        updateAuthUI();
+      });
+
+    fetch('../components/footer/footer.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('footer-container').innerHTML = html;
+      });
+
+    // Initialize profile
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!auth.isLoggedIn()) {
+        window.location.href = './login.html';
+        return;
+      }
+
+      displayProfile();
+    });
+
+    function displayProfile() {
+      const user = auth.getUser();
+      const bookings = mockData.getBookings();
+      const favorites = mockData.favorites;
+
+      const container = document.getElementById('profileContainer');
+
+      container.innerHTML = `
+        <!-- Profile Header -->
+        <div class="profile-header">
+          <div class="profile-avatar">👤</div>
+          <div class="profile-info">
+            <h2>${user.firstName} ${user.lastName}</h2>
+            <p class="text-muted">${user.email}</p>
+            <p class="text-muted">${user.phone}</p>
+            <p class="small text-muted">Member since ${Utils.formatDate(user.createdAt, 'long')}</p>
+          </div>
+        </div>
+
+        <!-- Profile Navigation -->
+        <div class="profile-nav">
+          <button class="profile-nav-link active" onclick="switchTab('bookings', this)">
+            📅 My Bookings (${bookings.length})
+          </button>
+          <button class="profile-nav-link" onclick="switchTab('favorites', this)">
+            ❤️ Favorites (${favorites.length})
+          </button>
+          <button class="profile-nav-link" onclick="switchTab('settings', this)">
+            ⚙️ Settings
+          </button>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div id="bookingsTab" class="profile-tab">
+          ${bookings.length === 0 ? `
+            <div class="text-center py-5">
+              <p class="text-muted mb-3">No bookings yet</p>
+              <a href="./search.html" class="btn btn-primary">Start Booking</a>
+            </div>
+          ` : `
+            <div class="row">
+              ${bookings.map(booking => `
+                <div class="col-md-6 mb-4">
+                  <div class="card">
+                    <div class="card-body">
+                      <h6 class="card-title">${booking.accommodation}</h6>
+                      <p class="card-text">
+                        <small>
+                          <strong>Check-in:</strong> ${Utils.formatDate(booking.checkIn)}<br/>
+                          <strong>Check-out:</strong> ${Utils.formatDate(booking.checkOut)}<br/>
+                          <strong>Guests:</strong> ${booking.guests}<br/>
+                          <strong>Total:</strong> ${Utils.formatCurrency(booking.total)}
+                        </small>
+                      </p>
+                      <span class="badge bg-success">✓ ${booking.status}</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Favorites Tab -->
+        <div id="favoritesTab" class="profile-tab d-none">
+          ${favorites.length === 0 ? `
+            <div class="text-center py-5">
+              <p class="text-muted mb-3">No favorites yet</p>
+              <a href="./search.html" class="btn btn-primary">Explore Accommodations</a>
+            </div>
+          ` : `
+            <div class="accommodation-grid">
+              ${favorites.map(favId => {
+                const acc = mockData.getAccommodationById(favId);
+                return acc ? `
+                  <div class="accommodation-card" onclick="navigateToDetails(${acc.id})">
+                    <img src="${acc.image}" alt="${acc.name}" class="accommodation-image" />
+                    <div class="accommodation-info">
+                      <h5 class="accommodation-name">${acc.name}</h5>
+                      <p class="accommodation-location">📍 ${acc.location}</p>
+                      <div class="accommodation-price">${Utils.formatCurrency(acc.price, acc.currency)}</div>
+                      <button class="btn btn-primary btn-sm w-100 mt-3" onclick="event.stopPropagation(); navigateToDetails(${acc.id});">
+                        View
+                      </button>
+                    </div>
+                  </div>
+                ` : '';
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="profile-tab d-none">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">Profile Settings</h5>
+
+              <form id="settingsForm" data-form-type="settings">
+                <div class="form-group mb-3">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" value="${user.email}" disabled />
+                </div>
+
+                <div class="form-group mb-3">
+                  <label class="form-label">Phone</label>
+                  <input type="tel" class="form-control" value="${user.phone}" />
+                </div>
+
+                <hr />
+
+                <h6 class="mb-3">Change Password</h6>
+
+                <div class="form-group mb-3">
+                  <label class="form-label">Current Password</label>
+                  <input type="password" class="form-control" name="oldPassword" />
+                </div>
+
+                <div class="form-group mb-3">
+                  <label class="form-label">New Password</label>
+                  <input type="password" class="form-control" name="newPassword" />
+                </div>
+
+                <div class="form-group mb-3">
+                  <label class="form-label">Confirm Password</label>
+                  <input type="password" class="form-control" name="confirmPassword" />
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-body">
+              <h5 class="card-title text-danger">Danger Zone</h5>
+              <button class="btn btn-danger" onclick="logout()">Logout</button>
+              <button class="btn btn-outline-danger ms-2" onclick="deleteAccount()">Delete Account</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchTab(tabName, btn) {
+      // Hide all tabs
+      document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.add('d-none'));
+      
+      // Remove active from all buttons
+      document.querySelectorAll('.profile-nav-link').forEach(b => b.classList.remove('active'));
+
+      // Show selected tab
+      const tab = document.getElementById(tabName + 'Tab');
+      if (tab) tab.classList.remove('d-none');
+
+      // Mark button as active
+      if (btn) btn.classList.add('active');
+    }
+
+    function saveSettings() {
+      Utils.showToast('Settings saved successfully', 'success');
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        auth.logout();
+        Utils.showToast('Logged out', 'success');
+        setTimeout(() => {
+          window.location.href = '../index.html';
+        }, 1000);
+      }
+    }
+
+    function deleteAccount() {
+      if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+        auth.logout();
+        Utils.removeStorage('user');
+        Utils.showToast('Account deleted', 'success');
+        setTimeout(() => {
+          window.location.href = '../index.html';
+        }, 1000);
+      }
+    }
+
+    function navigateToDetails(id) {
+      Utils.navigateTo('./accommodation-details.html', { id });
+    }
+  </script>
+</body>
+</html>

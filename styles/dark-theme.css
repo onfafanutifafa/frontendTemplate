@@ -1,0 +1,157 @@
+/* ===========================
+   DARK THEME STYLES
+   =========================== */
+
+html.dark-mode {
+  color-scheme: dark;
+}
+
+html.dark-mode,
+html.dark-mode * {
+  --bg-primary: var(--dark);
+  --text-primary: var(--light);
+  --bg-secondary: var(--gray-800);
+  --border: var(--gray-700);
+}
+
+html.dark-mode body {
+  background-color: var(--dark);
+  color: var(--light);
+}
+
+html.dark-mode .navbar-header {
+  background-color: var(--gray-900) !important;
+  border-bottom: 1px solid var(--gray-800);
+}
+
+html.dark-mode .logo-text {
+  color: var(--primary-light);
+}
+
+html.dark-mode .nav-text-link {
+  color: var(--gray-400);
+}
+
+html.dark-mode .nav-text-link:hover,
+html.dark-mode .nav-text-link.active {
+  color: var(--primary-light);
+}
+
+html.dark-mode .navbar-text {
+  color: var(--light) !important;
+}
+
+html.dark-mode .hero {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+}
+
+html.dark-mode .hero-title {
+  color: var(--light);
+}
+
+html.dark-mode .hero-subtitle {
+  color: var(--gray-300);
+}
+
+html.dark-mode .form-control,
+html.dark-mode .form-select {
+  background-color: var(--gray-700);
+  border-color: var(--gray-600);
+  color: var(--light);
+}
+
+html.dark-mode .form-control:focus,
+html.dark-mode .form-select:focus {
+  background-color: var(--gray-700);
+  border-color: var(--primary);
+  color: var(--light);
+}
+
+html.dark-mode .form-label {
+  color: var(--gray-200);
+}
+
+html.dark-mode .card {
+  background-color: var(--gray-800);
+  border-color: var(--gray-700);
+}
+
+html.dark-mode .accommodation-card {
+  border-color: var(--gray-700);
+}
+
+html.dark-mode .accommodation-card:hover {
+  background-color: var(--gray-700);
+}
+
+html.dark-mode .accommodation-image {
+  filter: brightness(0.9);
+}
+
+html.dark-mode .price {
+  color: var(--primary-light);
+}
+
+html.dark-mode .rating {
+  color: var(--warning);
+}
+
+html.dark-mode .btn-outline-primary {
+  color: var(--primary-light);
+  border-color: var(--primary-light);
+}
+
+html.dark-mode .btn-outline-primary:hover {
+  background-color: var(--primary);
+}
+
+html.dark-mode .modal-content {
+  background-color: var(--gray-800);
+  border-color: var(--gray-700);
+}
+
+html.dark-mode .modal-header {
+  border-bottom-color: var(--gray-700);
+}
+
+html.dark-mode .modal-footer {
+  border-top-color: var(--gray-700);
+}
+
+html.dark-mode .btn-close {
+  filter: invert(1);
+}
+
+html.dark-mode .footer {
+  background-color: var(--gray-900);
+  border-top: 1px solid var(--gray-800);
+}
+
+html.dark-mode .footer-link {
+  color: var(--gray-400);
+}
+
+html.dark-mode .footer-link:hover {
+  color: var(--primary-light);
+}
+
+/* ===========================
+   DARK MODE SCROLLBAR
+   =========================== */
+
+html.dark-mode ::-webkit-scrollbar {
+  width: 10px;
+}
+
+html.dark-mode ::-webkit-scrollbar-track {
+  background: var(--gray-800);
+}
+
+html.dark-mode ::-webkit-scrollbar-thumb {
+  background: var(--gray-600);
+  border-radius: 5px;
+}
+
+html.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-500);
+}
